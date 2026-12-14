@@ -1,0 +1,43 @@
+#+title: bacon-shor
+#+quarto_options: format:html filters:[typst-render] jupyter:python3
+#+quarto_frontmatter: execute: {cache: false}
+
+* Overview
+  More detailed reference: [[https://errorcorrectionzoo.org/c/bacon_shor][Error Correction Zoo Entry]]
+#+begin_src typst
+  #link("https://errorcorrectionzoo.org/c/bacon_shor")[Reference]
+  See above for *Decoding, Gates and Rate*, sections are as good as it gets and may be relevant/interesting
+#+end_src
+
+  TODO Check out autonomous QEC entry
+  TODO simulate the actual decoders if needed
+  TODO Check actual gateset admitted by this code, need to verify relation of actual logical gates vs basis of analyzable parameters
+
+#+begin_src typst
+  == Parameters
+   - Defined on rectangle/lattice of $ m_1 times m_2 $ qubits
+    - $ m_1 = m_2 => "symmetric" $,$ m_1 != m_2 => "antisymmetric" $
+    - 3 dimensional variant as well apparently with similar properties
+    - can manipulate the parameters below for biased noise by manipulating the geometry of the lattice. NOTE: Could be an interesting thing to manipulate in neutral atom to expose different calibration and noise parameters
+   - $ [[n "physical qubits", k "logical qubits",d "distance"]] = [[m_1m_2, 1, min(m_1,m_2)]] $
+#+end_src
+
+TODO python declaration in stim or other relevant library of the bacon shor code
+
+* Stabilizer formalism + Observables
+#+begin_src typst
+ == Code properties 
+  - Stabilizer Code with X type stabilizers running vertically and Z type running horizontally across adjacent qubits
+  TODO insert diagram here or below this block
+  - Subsystem code and subsystem bt bound? TODO make linked reference note
+
+ == Gauge operators
+  - every 2Q operator/measurement is a gauge operator
+  - Projects onto symmetric and antisymmetric bell state *subspace*
+   - I.e ZZ measures projector $ P = $: $ +1 :  $
+   - TODO put in which stabilizers commute vs anticommute and implications for measurement and state  
+   - Exists a period 4 measurement schedule (TODO look into measurement schedule ordering and periodicity impact)
+#+end_src
+
+TODO Interactive gauge measurement + error thingymajig
+TODO Another simulator allowing you to order and reorder measurement schedules
