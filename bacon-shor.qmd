@@ -1,7 +1,0 @@
----
-title: Bacon-Shor
-format:
-html:
-toc: true
-code-fold: true
----
