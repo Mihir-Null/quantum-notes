@@ -1,0 +1,49 @@
+#+title: A half-life experiment
+#+quarto_options: format:html filters:[typst-render] jupyter:python3
+#+quarto_frontmatter: execute: {cache: false}
+# Preview with , q p; save this Org file to update the preview.
+# Companion: [[file:template.html][Open the interactive experiment]]
+
+How much of an initial 100 mg remains after 6 hours? With a 3-hour half-life, 25 mg remains.
+
+#+begin_src typst
+*Exponential decay.* For half-life $h$ and elapsed time $t$, the remaining mass is $m(t) = m_0 2^(-t/h)$.
+#+end_src
+
+#+begin_src python
+def remaining_mg(hours, half_life):
+    return 100 * 2 ** (-hours / half_life)
+#+end_src
+
+# Pass the function itself as source, not a table of precomputed values.
+#+begin_src python
+#| echo: false
+from inspect import getsource
+ojs_define(modelSource=getsource(remaining_mg))
+#+end_src
+
+#+begin_src ojs
+//| echo: false
+viewof halfLife = Inputs.range([1, 12], {label: "Half-life (hours)", step: 1, value: 3})
+#+end_src
+
+#+begin_src ojs
+//| echo: false
+//| output: false
+model = {
+  const base = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+  const {loadPyodide} = await import(base + "pyodide.mjs");
+  const py = await loadPyodide({indexURL: base});
+  py.runPython(modelSource);
+  return py.globals.get("remaining_mg");
+}
+#+end_src
+
+#+begin_src ojs
+//| echo: false
+md`After 6 hours: **${model(6, halfLife).toFixed(2)} mg** remaining.`
+#+end_src
+
+# Local Variables:
+# typst-preview--master-file: "/Users/mmtalat/Projects/mihir-quantum-notes/template.org"
+# End:

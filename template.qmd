@@ -1,0 +1,52 @@
+---
+title: A half-life experiment
+author: Talati
+execute: {cache: false}
+format: html
+filters: [typst-render]
+jupyter: python3
+---
+
+
+# Table of Contents
+
+
+
+How much of an initial 100 mg remains after 6 hours? With a 3-hour half-life, 25 mg remains.
+
+```{typst}
+*Exponential decay.* For half-life $h$ and elapsed time $t$, the remaining mass is $m(t) = m_0 2^(-t/h)$.
+```
+
+```{python}
+def remaining_mg(hours, half_life):
+    return 100 * 2 ** (-hours / half_life)
+```
+
+```{python}
+#| echo: false
+from inspect import getsource
+ojs_define(modelSource=getsource(remaining_mg))
+```
+
+```{ojs}
+//| echo: false
+viewof halfLife = Inputs.range([1, 12], {label: "Half-life (hours)", step: 1, value: 3})
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+model = {
+  const base = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+  const {loadPyodide} = await import(base + "pyodide.mjs");
+  const py = await loadPyodide({indexURL: base});
+  py.runPython(modelSource);
+  return py.globals.get("remaining_mg");
+}
+```
+
+```{ojs}
+//| echo: false
+md`After 6 hours: **${model(6, halfLife).toFixed(2)} mg** remaining.`
+```

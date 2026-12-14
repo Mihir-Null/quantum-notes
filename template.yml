@@ -1,0 +1,5 @@
+format: html
+filters: [typst-render]
+jupyter: python3
+execute:
+  cache: false
