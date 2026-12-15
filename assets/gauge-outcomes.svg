@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="308" viewBox="0 0 840 308" font-family="DejaVu Sans, sans-serif" text-anchor="middle"><title>X gauge readings   /   The product stays +1</title>
+<rect x="0" y="0" width="840" height="308" rx="12" fill="#f9fafc"/>
+<text x="420" y="35" font-size="21" fill="#192e48" font-weight="700">X gauge readings   /   The product stays +1</text>
+<text x="190" y="76" font-size="18" fill="#192e48" font-weight="700">Initial readings</text>
+<rect x="48" y="90" width="138" height="72" rx="12" fill="#006b64"/>
+<text x="117" y="121" font-size="21" fill="white" font-weight="400">(+,+)</text>
+<text x="117" y="149" font-size="18" fill="white" font-weight="700">100%</text>
+<rect x="194" y="90" width="138" height="72" rx="12" fill="#edf1f6"/>
+<text x="263" y="121" font-size="21" fill="#58687c" font-weight="400">(−,+)</text>
+<text x="263" y="149" font-size="18" fill="#58687c" font-weight="700">0%</text>
+<rect x="48" y="171" width="138" height="72" rx="12" fill="#edf1f6"/>
+<text x="117" y="202" font-size="21" fill="#58687c" font-weight="400">(+,−)</text>
+<text x="117" y="230" font-size="18" fill="#58687c" font-weight="700">0%</text>
+<rect x="194" y="171" width="138" height="72" rx="12" fill="#edf1f6"/>
+<text x="263" y="202" font-size="21" fill="#58687c" font-weight="400">(−,−)</text>
+<text x="263" y="230" font-size="18" fill="#58687c" font-weight="700">0%</text>
+<text x="650" y="76" font-size="18" fill="#192e48" font-weight="700">Repeat both X checks</text>
+<rect x="508" y="90" width="138" height="72" rx="12" fill="#006b64"/>
+<text x="577" y="121" font-size="21" fill="white" font-weight="400">(+,+)</text>
+<text x="577" y="149" font-size="18" fill="white" font-weight="700">50%</text>
+<rect x="654" y="90" width="138" height="72" rx="12" fill="#edf1f6"/>
+<text x="723" y="121" font-size="21" fill="#58687c" font-weight="400">(−,+)</text>
+<text x="723" y="149" font-size="18" fill="#58687c" font-weight="700">0%</text>
+<rect x="508" y="171" width="138" height="72" rx="12" fill="#edf1f6"/>
+<text x="577" y="202" font-size="21" fill="#58687c" font-weight="400">(+,−)</text>
+<text x="577" y="230" font-size="18" fill="#58687c" font-weight="700">0%</text>
+<rect x="654" y="171" width="138" height="72" rx="12" fill="#006b64"/>
+<text x="723" y="202" font-size="21" fill="white" font-weight="400">(−,−)</text>
+<text x="723" y="230" font-size="18" fill="white" font-weight="700">50%</text>
+<text x="420" y="140" font-size="18" fill="#192e48" font-weight="400">Measure</text>
+<text x="420" y="173" font-size="23" fill="#006b64" font-weight="700">Z₁ Z₂</text>
+<text x="420" y="214" font-size="38" fill="#192e48" font-weight="400">⟶</text>
+<text x="420" y="283" font-size="17" fill="#192e48" font-weight="400">Pair order: (left X, right X)    ·    Either Z result gives the same weights.</text>
+</svg>

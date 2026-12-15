@@ -26,17 +26,22 @@ TODO python declaration in stim or other relevant library of the bacon shor code
 
 * Stabilizer formalism + Observables
 #+begin_src typst
- == Code properties 
-  - Stabilizer Code with X type stabilizers running vertically and Z type running horizontally across adjacent qubits
-  TODO insert diagram here or below this block
-  - Subsystem code and subsystem bt bound? TODO make linked reference note
+  == Code properties 
+   - Stabilizer Code with X type stabilizers running vertically and Z type running horizontally across adjacent qubits
+   TODO insert diagram here or below this block
+   - Subsystem code and subsystem bt bound? TODO make linked reference note
 
- == Gauge operators
-  - every 2Q operator/measurement is a gauge operator
-  - Projects onto symmetric and antisymmetric bell state *subspace*
-   - I.e ZZ measures projector $ P = $: $ +1 :  $
-   - TODO put in which stabilizers commute vs anticommute and implications for measurement and state  
-   - Exists a period 4 measurement schedule (TODO look into measurement schedule ordering and periodicity impact)
+  == Gauge operators
+   - every 2Q operator/measurement is a gauge operator
+   - Projects onto  the symmetric (even parity) and antisymmetric (odd parity) *subspaces*
+    - $Z Z$ has projector $ P_(Z Z,±) = (I ± Z times.circle Z)/2 $. Eigenspaces spanned by bell state bases
+    - Symmetric $+1$: ${Phi^+, Phi^-}$; Antisymmetric $-1$: ${Psi^+, Psi^-}$.
+    - $X X$ measures parity in the $X$ basis, with projectors $P_(X X,±) = (I ± X times.circle X)/2$.
+    - Bell bases: $+1$: ${Phi^+, Psi^+}$; $-1$: ${Phi^-, Psi^-}$ (positive and negative phase differences between superpositions).
+   - *Commutation and measurement*
+     - $ X X$ and $Z Z$commute unless they only share one qubit (Pauli algebra way of seeing this is that two negative signs pop out after applying each)
+     - More intuitive way of seeing this is to realize that Projecting onto one subspace and then the other is equivalent to projecting to one of the two bell states in the shared spans 
+    - Exists a period 4 measurement schedule (TODO look into measurement schedule ordering and periodicity impact)
 #+end_src
 
 TODO Interactive gauge measurement + error thingymajig

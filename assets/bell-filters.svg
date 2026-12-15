@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="308" viewBox="0 0 840 308" font-family="DejaVu Sans, sans-serif" text-anchor="middle"><title>Bell basis   /   Two filters, one intersection</title>
+<rect x="0" y="0" width="840" height="308" rx="12" fill="#f9fafc"/>
+<text x="420" y="35" font-size="21" fill="#192e48" font-weight="700">Bell basis   /   Two filters, one intersection</text>
+<text x="146" y="80" font-size="19" fill="#006b64" font-weight="700">ZZ = +1</text>
+<text x="146" y="276" font-size="17" fill="#192e48" font-weight="400">Top row</text>
+<rect x="40" y="95" width="102" height="66" rx="12" fill="#006b64"/>
+<text x="91" y="137" font-size="28" fill="white" font-weight="400">Φ⁺</text>
+<rect x="150" y="95" width="102" height="66" rx="12" fill="#006b64"/>
+<text x="201" y="137" font-size="28" fill="white" font-weight="400">Φ⁻</text>
+<rect x="40" y="169" width="102" height="66" rx="12" fill="#edf1f6"/>
+<text x="91" y="211" font-size="28" fill="#738297" font-weight="400">Ψ⁺</text>
+<rect x="150" y="169" width="102" height="66" rx="12" fill="#edf1f6"/>
+<text x="201" y="211" font-size="28" fill="#738297" font-weight="400">Ψ⁻</text>
+<text x="420" y="80" font-size="19" fill="#4345a3" font-weight="700">XX = −1</text>
+<text x="420" y="276" font-size="17" fill="#192e48" font-weight="400">Right column</text>
+<rect x="314" y="95" width="102" height="66" rx="12" fill="#edf1f6"/>
+<text x="365" y="137" font-size="28" fill="#738297" font-weight="400">Φ⁺</text>
+<rect x="424" y="95" width="102" height="66" rx="12" fill="#4345a3"/>
+<text x="475" y="137" font-size="28" fill="white" font-weight="400">Φ⁻</text>
+<rect x="314" y="169" width="102" height="66" rx="12" fill="#edf1f6"/>
+<text x="365" y="211" font-size="28" fill="#738297" font-weight="400">Ψ⁺</text>
+<rect x="424" y="169" width="102" height="66" rx="12" fill="#4345a3"/>
+<text x="475" y="211" font-size="28" fill="white" font-weight="400">Ψ⁻</text>
+<text x="694" y="80" font-size="19" fill="#192e48" font-weight="700">Both signs</text>
+<text x="694" y="276" font-size="17" fill="#192e48" font-weight="400">Shared state</text>
+<rect x="588" y="95" width="102" height="66" rx="12" fill="#edf1f6"/>
+<text x="639" y="137" font-size="28" fill="#738297" font-weight="400">Φ⁺</text>
+<rect x="698" y="95" width="102" height="66" rx="12" fill="#192e48"/>
+<text x="749" y="137" font-size="28" fill="white" font-weight="400">Φ⁻</text>
+<rect x="588" y="169" width="102" height="66" rx="12" fill="#edf1f6"/>
+<text x="639" y="211" font-size="28" fill="#738297" font-weight="400">Ψ⁺</text>
+<rect x="698" y="169" width="102" height="66" rx="12" fill="#edf1f6"/>
+<text x="749" y="211" font-size="28" fill="#738297" font-weight="400">Ψ⁻</text>
+<text x="283" y="173" font-size="32" fill="#192e48" font-weight="400">∩</text>
+<text x="557" y="173" font-size="32" fill="#192e48" font-weight="400">=</text>
+</svg>

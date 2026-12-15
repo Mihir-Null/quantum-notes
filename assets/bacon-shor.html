@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Which sign survives?</title>
+<style>body{max-width:840px;margin:3em auto;padding:0 1em;font:17px/1.55 system-ui;color:#192e48}details{margin:.6em 0;padding:1em;border-radius:12px;background:#edf1f6}summary{cursor:pointer;font-weight:bold;color:#006b64}img{width:100%}h2{margin-top:2em}strong{color:#4345a3}</style>
+<h1>Which sign survives?</h1>Predict each result before opening it. Assume ideal parity measurements and no errors.
+<h2>1 · Find Φ⁻ in either order</h2>
+<p>Bell probabilities: Φ⁺ 40%, Φ⁻ 10%, Ψ⁺ 20%, Ψ⁻ 30%. What fraction of the first result survives the second?</p>
+<details><summary>Start with ZZ = +1</summary>Keep the top row: 40% + 10% = 50%.<details><summary>Then require XX = −1</summary>Φ⁻ is 10/50 of the row. <strong>50% × 20% = 10%.</strong></details></details>
+<details><summary>Start with XX = −1</summary>Keep the right column: 10% + 30% = 40%.<details><summary>Then require ZZ = +1</summary>Φ⁻ is 10/40 of the column. <strong>40% × 25% = 10%.</strong></details></details>
+<img src="bell-filters.svg" alt="The top row and right column meet at Φ⁻.">
+<h2>2 · Repeat the X checks</h2><img src="bacon-lattice.svg" alt="Left and right XX checks both cross the top ZZ check.">
+<p>Start at (+,+). Which X readings are possible next?</p>
+<details><summary>Repeat immediately</summary>Only (+,+), with certainty.</details>
+<details><summary>Apply Z₁ Z₂, then repeat</summary>Only (−,−). Applying the operator flips both signs.</details>
+<details><summary>Measure Z₁ Z₂, then repeat</summary>Either Z result leaves equal weights on the original and flipped pairs.<img src="gauge-outcomes.svg" alt="Equal chances of (+,+) and (−,−), both with product +1."></details>
+<details><summary>Try starting at (+,−) instead. Measure Z₁ Z₂, then repeat.</summary>Half (+,−), half (−,+). Now the other diagonal survives: the product stays −1.</details></html>

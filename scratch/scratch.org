@@ -1,0 +1,171 @@
+#+title: Bacon–Shor reference
+#+startup: inlineimages showall
+
+* Stabilizer formalism + Observables
+
+*Study question:* After measuring a second parity, what can I still predict
+about the first? Assume ideal projective parity measurements, no individual
+qubit readout and no intervening errors. Fold each answer and try explaining
+it from the heading alone.
+
+[[file:../assets/bacon-shor.html][Open interactive figure]] — compare both orders, then predict which gauge
+readings can change. The probabilities below are illustrative, not measured data.
+
+** 1. What does a parity measurement tell me?
+Applying ZZ is reversible. Measuring ZZ instead returns one sign and keeps
+the component with that sign. There are two projectors, one per possible
+result. Learning that the bits agree does not tell me which bits they are.
+
+#+begin_src typst
+  $ Phi^± = (|00⟩ ± |11⟩)/sqrt(2), quad Psi^± = (|01⟩ ± |10⟩)/sqrt(2) $
+#+end_src
+
+- ZZ asks whether the bits agree in the Z basis. Both Φ states are even
+  (+1); both Ψ states are odd (−1).
+- XX asks the same question in the X basis. In the Z basis it flips both
+  bits, exchanging the terms in each Bell state. Their relative sign gives
+  the XX eigenvalue: Φ⁺ and Ψ⁺ give +1; Φ⁻ and Ψ⁻ give −1.
+- Parity differs from exchange symmetry. Swapping qubits leaves Ψ⁺ unchanged
+  but negates Ψ⁻, even though both have odd Z parity.
+
+*In my words:* Why can ZZ distinguish Φ⁺ from Ψ⁺ but not Φ⁺ from Φ⁻?
+
+** 2. Does the commutator argument survive projection?
+Moving X past Z costs one minus sign per shared qubit. On the same pair
+the two signs cancel. Disjoint pairs commute too. Exactly one shared qubit
+gives anticommutation.
+
+#+begin_src typst
+  $ A = X times.o X, quad B = Z times.o Z, quad a,b in {+1,-1} $
+  $ P_A^a = (I+a A)/2, quad P_B^b = (I+b B)/2 $
+  $ [P_A^a,P_B^b] = 1/4 [I+a A,I+b B] = (a b)/4 [A,B] = 0 $
+#+end_src
+
+The identity commutes with everything, so only the original commutator
+remains. For *all four* sign pairs, either order gives the same unnormalized
+vector. Its squared norm gives the joint probability. Dividing by its norm
+gives the same final state whenever the probability is nonzero.
+
+*In my words:* Why would repeating ZZ after XX reproduce my first ZZ result?
+
+** 3. How do two halves pick out one state?
+A corner labels a Bell basis vector, not a location in space. A row or
+column represents the entire span of its two vectors, including arbitrary
+superpositions. The diagram shows which amplitudes survive, not their phases.
+
+#+caption: ZZ = +1 keeps the top row. XX = −1 keeps the right column. Only Φ⁻ belongs to both.
+[[file:../assets/bell-filters.svg]]
+
+ZZ = +1 leaves Φ⁺ and Φ⁻ components. XX = −1 then removes Φ⁺. In reverse,
+XX leaves Φ⁻ and Ψ⁻, then ZZ removes Ψ⁻. The product of commuting projectors
+projects onto the intersection: one line spanned by Φ⁻. The dimension of
+the allowed space goes from four to two to one.
+
+*In my words:* Which row and column isolate Ψ⁺?
+
+** 4. Does order independence mean statistical independence?
+Take a normalized state in the diagram order. For ZZ = +1 the top row
+survives and its norm sets the new normalization:
+
+#+begin_src typst
+  $ |psi⟩ = alpha |Phi^+⟩ + beta |Phi^-⟩ + gamma |Psi^+⟩ + delta |Psi^-⟩ $
+  $ p = P(Z Z = +1) = |alpha|^2 + |beta|^2 $
+  $ |psi_+⟩ = (alpha |Phi^+⟩ + beta |Phi^-⟩)/sqrt(p) $
+  $ P(X X = -1 mid Z Z = +1) = |beta|^2 / p $
+#+end_src
+
+Multiply by p to get the joint probability |β|². In reverse order the
+first probability is q = |β|² + |δ|² and the conditional probability is
+|β|²/q. Again the product is |β|². Only condition on nonzero probabilities.
+
+Take squared amplitudes (40%, 10%, 20%, 30%) in that order.
+- ZZ first: the top row has 50%. Within it, Φ⁻ has 10/50 = 20%.
+- XX first: the right column has 40%. Within it, Φ⁻ has 10/40 = 25%.
+
+Both paths give 10%. Yet learning ZZ = +1 changes my prediction for XX = −1
+from 40% to 20%. The outcomes are correlated. If I ignore the ZZ result,
+the overall XX distribution stays the same.
+
+*In my words:* What changes when I learn the first sign, and what stays fixed?
+
+** 5. Which observable groups opposite corners?
+Adjacent corners share one sign. Opposite corners flip both signs, preserving
+the product. Watch the minus sign from squaring −i:
+
+#+begin_src typst
+  $ A B = (X Z) times.o (X Z) = (-i Y) times.o (-i Y) = -Y Y $
+#+end_src
+
+| Bell state | XX | ZZ | −YY = (XX)(ZZ) |
+|------------+----+----+----------------|
+| Φ⁺         | +1 | +1 |             +1 |
+| Φ⁻         | −1 | +1 |             −1 |
+| Ψ⁺         | +1 | −1 |             −1 |
+| Ψ⁻         | −1 | −1 |             +1 |
+
+Any two signs determine the third. Measuring only the product leaves a
+two-dimensional span. Measuring both factors separately reveals more and
+can destroy coherence between the corners even if I discard the readings.
+
+*In my words:* Why does −YY = +1 fail to identify a Bell state?
+
+** 6. What changes on a physical Bacon–Shor square?
+Here the corners are *four physical qubits*. Vertical XX and horizontal ZZ
+edges generate the gauge group in this convention. Not every two-qubit
+Pauli is a gauge operator. Each X edge meets each Z edge once, so these
+checks anticommute. There is no joint eigenbasis for all four edges.
+
+#+caption: Multiply parallel edges to get a stabilizer. A crossing check overlaps the full product twice.
+[[file:../assets/bacon-lattice.svg]]
+
+#+begin_src typst
+  $ G_(X,1) = X_1 X_3, quad G_(X,2) = X_2 X_4, quad S_X = G_(X,1) G_(X,2) $
+  $ G_(Z,1) = Z_1 Z_2, quad G_(Z,2) = Z_3 Z_4, quad S_Z = G_(Z,1) G_(Z,2) $
+#+end_src
+
+Both stabilizers commute with every gauge generator. On a larger rectangle,
+multiply all vertical XX edges between two adjacent rows, or all horizontal
+ZZ edges between two adjacent columns. These products are the stabilizer
+checks. Their signs form the syndrome; individual edge signs do not.
+
+*In my words:* Count overlaps of the top ZZ edge with the left XX edge,
+then with the full X stabilizer. Why do the commutators differ?
+
+** 7. What survives a noncommuting measurement?
+Now each corner labels *two X gauge readings*, not a unique state. Fixing
+both stabilizers in this four-qubit code leaves a logical qubit and a gauge
+qubit. Within that sector, one X gauge sign fixes the other but leaves the
+logical qubit free.
+
+#+caption: Starting at (+,+), a top ZZ measurement makes both same-sign pairs possible. Neither mixed-sign pair is allowed.
+[[file:../assets/gauge-outcomes.svg]]
+
+Suppose both X checks read +1. Call the resulting state u. Applying the
+top Z gauge B flips both signs because it anticommutes with each X check.
+But *measuring* B with result b keeps a superposition:
+
+#+begin_src typst
+  $ B = Z_1 Z_2, quad P_B^b |u⟩ = (|u⟩ + b B |u⟩)/2 $
+  $ |u_b⟩ = (|u⟩ + b B |u⟩)/sqrt(2) $
+#+end_src
+
+The terms occupy orthogonal X outcome spaces, so either b occurs with
+probability 1/2. For either b, remeasuring both X gauges gives (+,+) or
+(−,−) with equal probability. The relative sign b affects neither weight.
+Both products are +1. Changing both readings need not signal a logical error.
+
+*Scheduling consequence:* Finish the commuting pair before switching type.
+Multiplying an old left reading by a new right reading across an intervening
+Z check can give the wrong syndrome even without noise.
+
+*In my words:* Starting from (+,−), predict the allowed pairs after the same
+experiment. Which information did the Z check erase?
+
+** Takeaway and follow-up
+On the Bell square the second measurement narrows a row to a corner.
+On the gauge-outcome square a crossing check can erase which corner I had
+while preserving the diagonal. The logical information is not stored in
+the choice between those two gauge readings.
+
+Further reading: [[https://errorcorrectionzoo.org/c/bacon_shor][Error Correction Zoo: Bacon–Shor code]] · [[https://arxiv.org/abs/quant-ph/0610063][Aliferis and Cross, Subsystem fault tolerance with the Bacon–Shor code]].
+
