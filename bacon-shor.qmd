@@ -65,7 +65,8 @@ A = X times.o X, quad B = Z times.o Z, quad a,b in {+1,-1} \
  [P_A^a,P_B^b] = 1/4 [I+a A,I+b B] = (a b)/4 [A,B] = 0
 $$
 
-    -   More intuitive way of seeing this is to realize that projecting onto one subspace, and then the other is equivalent to projecting to one of the two bell states in the shared spans
+
+More intuitive way of seeing this is to realize that projecting onto one subspace, and then the other is equivalent to projecting to one of the two bell states in the shared spans
 
 ![ZZ = +1 => top row. XX = −1 => right column](assets/bell-filters.svg)
 
@@ -105,8 +106,6 @@ TODO might want to delocalize to own note since this bit of math might be useful
 
 ## Gauge qubits and gauge defect
 
--   TODO Need to work out in more detail how gauge degrees of freedom form a qubit, can kind of see it already on the physical lattice, the XX and ZZ +,- almost form virtual logical and phase bases for a virtual qubit. but because these are parity checks the 45 degree "rotations" of the edges into virtual qubits means that the defect/gauge qubits get pushed out to the corners.
-
 -   TODO might be helpful to visualize via parity chains, showing that in a chain measuring paritys/gauges deterministically settles each qubit, vs measuring parities across an entire chain keeps all superpositions satisfying the "total" parity
 
 ![parallel edges = stabilizer. crossing check overlaps full product twice.](assets/bacon-lattice.svg)
@@ -116,20 +115,18 @@ $ G_(X,1) = X_1 X_3, quad G_(X,2) = X_2 X_4, quad S_X = G_(X,1) G_(X,2) $
 $ G_(Z,1) = Z_1 Z_2, quad G_(Z,2) = Z_3 Z_4, quad S_Z = G_(Z,1) G_(Z,2) $
 ```
 
-Now each corner labels **two X gauge readings**, not a unique state. Fixing
-both stabilizers in this four-qubit code leaves a logical qubit and a gauge
-qubit. Within that sector, one X gauge sign fixes the other but leaves the
-logical qubit free.
+-   Can map this gauge picture by "rotating" 45 degrees so we're now operating in parity space
+    -   TODO Need to work out in more detail how gauge degrees of freedom form a qubit, can kind of see it already on the physical lattice, the XX and ZZ +,- almost form virtual logical and phase bases for a virtual qubit. but because these are parity checks the 45 degree "rotations" of the edges into virtual qubits means that the defect/gauge qubits get pushed out to the corners.
 
 ![Starting at (+,+), a top ZZ measurement makes both same-sign pairs possible. Neither mixed-sign pair is allowed.](assets/gauge-outcomes.svg)
 
-Suppose both X checks read +1. Call the resulting state u. Applying the
-top Z gauge B flips both signs because it anticommutes with each X check.
-But **measuring** B with result b keeps a superposition:
+-   Suppose both X checks read +1. Call the resulting state u.
+-   **measuring** B with result b keeps a superposition:
+    -   Applying the top Z gauge B flips both signs because it anticommutes with each X check.
 
 ```{typst}
-$ B = Z_1 Z_2, quad P_B^b |u⟩ = (|u⟩ + b B |u⟩)/2 $
-$ |u_b⟩ = (|u⟩ + b B |u⟩)/sqrt(2) $
+$ B = Z_1 Z_2, quad P_B^b |u⟩ = frac(|u⟩ + b B |u⟩,2) $
+$ |u_b⟩ = frac(|u⟩ + b B |u⟩,sqrt(2)) $
 ```
 
 The terms occupy orthogonal X outcome spaces, so either b occurs with
@@ -140,3 +137,130 @@ Both products are +1. Changing both readings need not signal a logical error.
 **Scheduling consequence:** Finish the commuting pair before switching type.
 Multiplying an old left reading by a new right reading across an intervening
 Z check can give the wrong syndrome even without noise.
+
+
+## Fisher information refresher
+
+-   $x$ = one shot's record **in a chosen view** (raw gauge bitstring, detector bits, detectors + history bits, &hellip;)
+-   Fisher info = how sharply $p(x|eta)$ moves when you nudge $eta$, i.e. how much one shot tells you about $eta$
+
+```{typst}
+$ F(eta) = sum_x p_x (partial_eta log p_x)^2 = sum_x frac((partial_eta p_x)^2, p_x) $
+$ "Var"(hat(eta)) >= 1/(N F) quad "(Cramér–Rao)" $
+```
+
+-   Two different sums, don't mix them up:
+    -   $F$: sum over **all possible** outcomes, weighted by probability. Property of circuit + view, no data
+    -   score $S(x) = partial_eta log p(x|eta)$: random, one per shot. Batch score = sum over **observed** shots $S = sum_(i=1)^N S(x_i)$
+    -   mean of $S$ is 0 at the true $eta$, variance is $N F$ => "Fisher info is the variance of the score"
+-   Multi-parameter: $F$ is a matrix. Eigenvectors = learnable parameter directions, eigenvalues = how fast. Null space = invisible to that view
+
+
+## Record views and information ordering
+
+-   Views, coarsest to finest: raw single-round gauges, detectors, detectors conditioned on history, full record
+-   Every view is computed **from** the full record => can't carry more info (data-processing inequality)
+
+```{typst}
+$ F_"view" prec.eq F_"full" $
+```
+
+-   Moving **toward** the full record never loses info; moving toward raw outcomes can only lose it
+-   Bacon–Shor ($X E Z$ schedule), rank of $F$ over the 9 over-rotation directions:
+    
+    | view                  | rank | what's visible                         |
+    |-----------------------|------|----------------------------------------|
+    | raw gauges            | 0    | nothing (outcomes are 50/50 regardless) |
+    | detectors             | 3    | column magnitudes, no relative signs   |
+    | conditioned detectors | 9    | everything, ~1 unit per shot each      |
+    | full record           | 9    | same as conditioned                    |
+-   => syndrome bits + previous-round history already carry everything the record has
+
+
+## Linear vs quadratic response
+
+-   "Quadratic" = first-order Taylor term of the flip probability in $Delta eta$ vanishes, leading term is 2nd order
+-   $sin^2(Delta_"eff"/2) approx Delta_"eff"^2 / 4$ is the exact form in the simplest case, but the reason is general:
+
+```{typst}
+$ delta ⟨ O ⟩ approx theta ⟨ psi | i [P, O] | psi ⟩ quad "for a small rotation" e^(-i theta P) $
+```
+
+-   Detector measures something the state is an eigenstate of => $⟨ [P,O] ⟩ = 0$ => no linear term
+    -   physically: flip **amplitude** is linear in $theta$, nothing interferes with it, so flip **probability** $prop theta^2$
+-   Linear => sign visible => IOC-type. Quadratic only => magnitude only => DOC-type. Neither => invisible
+-   With history: each conditional rate has a linear piece $plus.minus c theta$, sign set by the history outcome $a$
+    -   averaging over $a$ cancels them, leaving the quadratic remainder (why plain detectors look DOC-like)
+    -   multiply by $a$ before averaging => linear piece survives (next sections)
+
+TODO check typst version for `⟨` vs `chevron.l` in the typst-render filter
+
+
+## Detectors in 3×3 Bacon–Shor
+
+-   Detector = Z-stabilizer parity rebuilt from ZZ gauge outcomes, compared against what it should be. $d = -1$ => something flipped it
+-   Each ZZ gauge $Z_(r,c) Z_(r,c+1)$ gives $g_(r,c) = plus.minus 1$, individually random (earlier XX round scrambled it, see bell-filter square)
+-   Product over the 3 rows of one column pair is a Z stabilizer, randomness cancels:
+
+```{typst}
+$ S_(c,c+1) = product_(r=1)^3 g_(r,c) $
+$ d_c = S_(c,c+1)^"now" dot S_(c,c+1)^"ref" $
+```
+
+1.  Reference: $+1$ from $|0⟩^(times.o 9)$ (XX gauges commute with Z stabilizers); in multi-round runs, the previous round's value
+2.  Two detectors: column pairs (1,2) and (2,3). X over-rotation on a qubit in column $c$ can flip the detectors touching column $c$
+
+TODO (verify) check row/column + group labels against `bs_engine.py`
+
+
+## Detector–history correlators
+
+-   Correlator = shot average of the detector times a previous-round gauge outcome, e.g. $⟨d a⟩$
+-   Intuition: the earlier gauge outcome $a$ is random and decides which gauge eigenstate you're in. A small rotation then shifts $d$ in opposite directions for $a = plus.minus 1$
+    -   $⟨d⟩$ alone: shifts cancel => quadratic only
+    -   $⟨d a⟩$: cancellation undone => linear, signed
+    -   => history acts as a **free, known offset** (same job as the IOC offset $psi_0$, but costs nothing)
+-   Recipe on $X E Z$, one column group:
+-   Per shot: $a, b in {plus.minus 1}$ = round-1 XX outcomes on the group's two vertical pairs. Apply over-rotations (or let drift act). $d$ = detector from round-2 ZZ gauges
+-   Per batch of $N$ shots:
+
+```{typst}
+$ C_1 = ⟨d⟩, quad C_a = ⟨d a⟩, quad C_b = ⟨d b⟩ $
+```
+
+equivalently: bin shots by $(a,b)$, compare the 4 detector rates
+
+1.  Add a known offset $psi_0$ to one qubit of the group so $C_1$ is linear too (the IOC part)
+2.  Near $Delta eta = 0$: $(C_1, C_a, C_b) approx J Delta theta$, $J$ = 3×3 Jacobian from the exact model => invert for 3 signed angles
+3.  Update $eta <- eta - g J^(-1) C$ (or Fisher scoring below), repeat per group
+4.  Payoff: 3 signed angles per group from one probe; plain detectors only give the column magnitude
+
+TODO (verify) which pair maps to which correlator, entries of $J$, against `bs_control.py` (`ioc_corr`)
+
+
+## Fisher-derived protocols
+
+-   Baseline, **detector DOC** (`det_doc`): paper-style DOC on plain detectors. Rate $r$ -> magnitude $2 arcsin(sqrt(r))$, step along a fixed direction, flip sign when $r$ rises. Can't learn relative signs in a group
+-   **Conditioned DOC** (`cond_doc`): DOC on detectors sorted by history $(a,b)$. 4 rates give $sum D^2$ + 3 cross terms; rank-1 fit gives the group vector up to one global sign, fixed by the paper's sign alternation
+-   **IOC on correlators** (`ioc_corr`): offset $psi_0$ on one qubit + correlate $d$ with $1, a, b$ => all 3 angles linearly. No history => cycle the offset through each qubit. Fixed history => only the group's sum is visible
+-   **Fisher scoring** (`fisher`): efficient update on the same probe circuits, exact $F$ at residual 0 for a chosen view
+
+```{typst}
+$ eta <- eta + g F^+ S / N $
+$ sigma_infinity^2 approx g/F + ell^2/(4 g) quad "(statistical + staleness)" $
+```
+
+-   $X E Z$ RMS residuals from the marimo demo: det DOC ~0.05, cond DOC ~0.015–0.03, IOC on correlators ~0.012, Fisher scoring ~0.012 (predicted floor for the linear loops 0.0136)
+-   DOC loops starve at small residuals with fixed shot batches (~0.2 detector events per batch for cond DOC => sign rule mostly noise)
+
+
+## Pipeline: code -> Fisher -> observables -> calibratable directions
+
+1.  Model: code + schedule + knobs $eta$ -> over-rotations -> exact $p("record" | Delta eta)$
+2.  Pick record views (section above)
+3.  Compute $F$ at $Delta eta = 0$ (+ probe offset for IOC-style views)
+4.  Classify response per direction: linear (IOC) / quadratic (DOC) / none
+5.  Observables that saturate the bound = the ones spanning the score $S = nabla log p$; in practice the detector-history correlators. A linear update on them (IOC with gain $g$, or Fisher scoring) is efficient
+6.  Calibratable vectors = row space of $F$; null space can't be learned from that view
+
+TODO (verify) multi-circuit DOC solution counts, readout / twirled-noise rows were unchecked in the deck

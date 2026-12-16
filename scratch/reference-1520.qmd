@@ -1,0 +1,255 @@
+---
+title: bacon-shor
+author: Mihir
+execute: {cache: false}
+format: html
+filters: [typst-render]
+jupyter: python3
+---
+
+
+
+# Overview
+
+More detailed reference: [Error Correction Zoo Entry](https://errorcorrectionzoo.org/c/bacon_shor)
+See above for **Decoding, Gates and Rate**, sections are as good as it gets and may be relevant/interesting
+
+TODO Check out autonomous QEC entry
+TODO simulate the actual decoders if needed
+TODO Check actual gateset admitted by this code, need to verify relation of actual logical gates vs basis of analyzable parameters
+
+-   Defined on rectangle/lattice of FORMULATOKEN0END qubits
+    -   FORMULATOKEN1END
+    -   3 dimensional variant as well apparently with similar properties
+    -   can manipulate the parameters below for biased noise by manipulating the geometry of the lattice. NOTE: Could be an interesting thing to manipulate in neutral atom to expose different calibration and noise parameters
+-   FORMULATOKEN2END
+
+TODO python declaration in stim or other relevant library of the bacon shor code here
+
+
+# Stabilizer formalism + Gauges + Observables
+
+-   Stabilizer Code with X type stabilizers running vertically and Z type running horizontally across adjacent qubits
+    TODO insert diagram here
+
+-   Subsystem code
+    -   TODO subsystem bt bound?
+    -   TODO make linked reference note
+
+
+## Gauge operators
+
+-   every 2Q operator/measurement is a gauge operator
+-   Projects onto  the symmetric (even parity) and antisymmetric (odd parity) bell state **subspaces**
+    -   FORMULATOKEN3END has projector FORMULATOKEN4END. Eigenspaces spanned by bell state bases
+    -   Symmetric FORMULATOKEN5END: FORMULATOKEN6END; Antisymmetric FORMULATOKEN7END: FORMULATOKEN8END.
+    -   FORMULATOKEN9END
+    -   FORMULATOKEN10END measures the same parity in the FORMULATOKEN11END basis , with projectors FORMULATOKEN12END.
+    -   Bell bases: FORMULATOKEN13END: FORMULATOKEN14END; FORMULATOKEN15END: FORMULATOKEN16END (positive and negative phase differences between superpositions, can also interpret as FORMULATOKEN17END).
+-   Exists a period 4 measurement schedule (TODO look into measurement schedule ordering and periodicity impact)
+
+
+## Commutation and measurement
+
+-   FORMULATOKEN18END and FORMULATOKEN19ENDcommute unless they only share one qubit
+    -   Pauli algebra way of seeing this is that two negative signs pop out after applying each
+        FORMULATOKEN20END
+
+More intuitive way of seeing this is to realize that projecting onto one subspace, and then the other is equivalent to projecting to one of the two bell states in the shared spans
+
+![ZZ = +1 => top row. XX = −1 => right column](../assets/bell-filters.svg)
+
+-   Note that above shows why the gauges can be random even when the stabilizer is definite. Opposing "diagonals" above have the same +1/-1 eigenspace but can be made by two different gauge products, each of which occur at a 50/50 rate.
+-   Also highlights why we need fisher info : helps shortcut what the tunable "parameter vectors" are for different "gauge iocs"
+
+TODO when looking at LDPC codes see if it's possible to generalize the "parity" eigenstate ideas above further, I really think there might be a geometric way to think about gauge degrees of freedom as symmetries of corners on stabilizer hyperpolygons 
+
+TODO Interactive gauge measurement + error thingymajig
+TODO Another simulator allowing you to order and reorder measurement schedules
+
+
+## Projector Products vs Observables products
+
+-   If title wasn't clear: difference between measuring FORMULATOKEN21ENDand then FORMULATOKEN22END vs measuring FORMULATOKEN23END
+-   Measuring the former Projects onto a singular bell state (destroys QEC info since the codeword point is a superposition in the hilbert space polyhedron, I think, check this later), measuring the latter measures the "local stabilizer" i.e **phase + computational parity** i.e measures onto one of the two diagonals of the "bell filter square"
+-   Note that probabilities are technically the same, but the differences between each can be seen in coherences on the density matrix, observable keeps coherence between the two bell states while the product projector will break them
+
+
+### Product Observable ("local stabilizer")
+
+```{typst}
+FORMULATOKEN24END
+FORMULATOKEN25END
+```
+
+
+### Product Projector
+
+```{typst}
+FORMULATOKEN26END
+FORMULATOKEN27END
+```
+
+TODO might want to delocalize to own note since this bit of math might be useful out of line as ref to above point instead, also above isn't fully realistic since we're splitting the XX and ZZ gauges orthogonal directions on lattice
+
+
+## Gauge qubits and gauge defect
+
+-   TODO might be helpful to visualize via parity chains, showing that in a chain measuring paritys/gauges deterministically settles each qubit, vs measuring parities across an entire chain keeps all superpositions satisfying the "total" parity
+
+![](../assets/bacon-lattice.svg)
+
+```{typst}
+FORMULATOKEN28END
+FORMULATOKEN29END
+```
+
+-   Can map this gauge picture by "rotating" 45 degrees so we're now operating in parity space
+    -   TODO Need to work out in more detail how gauge degrees of freedom form a qubit, can kind of see it already on the physical lattice, the XX and ZZ +,- almost form virtual logical and phase bases for a virtual qubit. but because these are parity checks the 45 degree "rotations" of the edges into virtual qubits means that the defect/gauge qubits get pushed out to the corners.
+
+![Starting at (<del>,</del>), a top ZZ measurement makes both same-sign pairs possible. Neither mixed-sign pair is allowed.](../assets/gauge-outcomes.svg)
+
+-   Suppose both X checks read +1. Call the resulting state u.
+-   **measuring** B with result b keeps a superposition:
+    -   Applying the top Z gauge B flips both signs because it anticommutes with each X check.
+
+```{typst}
+FORMULATOKEN30END
+FORMULATOKEN31END
+```
+
+The terms occupy orthogonal X outcome spaces, so either b occurs with
+probability 1/2. For either b, remeasuring both X gauges gives (<del>,</del>) or
+(−,−) with equal probability. The relative sign b affects neither weight.
+Both products are +1. Changing both readings need not signal a logical error.
+
+**Scheduling consequence:** Finish the commuting pair before switching type.
+Multiplying an old left reading by a new right reading across an intervening
+Z check can give the wrong syndrome even without noise.
+
+
+## Fisher information refresher
+
+-   FORMULATOKEN32END = one shot's record **in a chosen view** (raw gauge bitstring, detector bits, detectors + history bits, &hellip;)
+-   Fisher info = how sharply FORMULATOKEN33END moves when you nudge FORMULATOKEN34END, i.e. how much one shot tells you about FORMULATOKEN35END
+
+```{typst}
+FORMULATOKEN36END
+FORMULATOKEN37END
+```
+
+-   Two different sums, don't mix them up:
+    -   FORMULATOKEN38END: sum over **all possible** outcomes, weighted by probability. Property of circuit + view, no data
+    -   score FORMULATOKEN39END: random, one per shot. Batch score = sum over **observed** shots FORMULATOKEN40END
+    -   mean of FORMULATOKEN41END is 0 at the true FORMULATOKEN42END, variance is FORMULATOKEN43END => "Fisher info is the variance of the score"
+-   Multi-parameter: FORMULATOKEN44END is a matrix. Eigenvectors = learnable parameter directions, eigenvalues = how fast. Null space = invisible to that view
+
+
+## Record views and information ordering
+
+-   Views, coarsest to finest: raw single-round gauges, detectors, detectors conditioned on history, full record
+-   Every view is computed **from** the full record => can't carry more info (data-processing inequality)
+
+```{typst}
+FORMULATOKEN45END
+```
+
+-   Moving **toward** the full record never loses info; moving toward raw outcomes can only lose it
+-   Bacon–Shor (FORMULATOKEN46END schedule), rank of FORMULATOKEN47END over the 9 over-rotation directions:
+    
+    | view                  | rank | what's visible                         |
+    |-----------------------|------|----------------------------------------|
+    | raw gauges            | 0    | nothing (outcomes are 50/50 regardless) |
+    | detectors             | 3    | column magnitudes, no relative signs   |
+    | conditioned detectors | 9    | everything, ~1 unit per shot each      |
+    | full record           | 9    | same as conditioned                    |
+-   => syndrome bits + previous-round history already carry everything the record has
+
+
+## Linear vs quadratic response
+
+-   "Quadratic" = first-order Taylor term of the flip probability in FORMULATOKEN48END vanishes, leading term is 2nd order
+-   FORMULATOKEN49END is the exact form in the simplest case, but the reason is general:
+
+```{typst}
+FORMULATOKEN50END
+```
+
+-   Detector measures something the state is an eigenstate of => FORMULATOKEN51END => no linear term
+    -   physically: flip **amplitude** is linear in FORMULATOKEN52END, nothing interferes with it, so flip **probability** FORMULATOKEN53END
+-   Linear => sign visible => IOC-type. Quadratic only => magnitude only => DOC-type. Neither => invisible
+-   With history: each conditional rate has a linear piece FORMULATOKEN54END, sign set by the history outcome FORMULATOKEN55END
+    -   averaging over FORMULATOKEN56END cancels them, leaving the quadratic remainder (why plain detectors look DOC-like)
+    -   multiply by FORMULATOKEN57END before averaging => linear piece survives (next sections)
+
+TODO check typst version for `angle.l` vs `chevron.l` in the typst-render filter
+
+
+## Detectors in 3×3 Bacon–Shor
+
+-   Detector = Z-stabilizer parity rebuilt from ZZ gauge outcomes, compared against what it should be. FORMULATOKEN58END => something flipped it
+-   Each ZZ gauge FORMULATOKEN59END gives FORMULATOKEN60END, individually random (earlier XX round scrambled it, see bell-filter square)
+-   Product over the 3 rows of one column pair is a Z stabilizer, randomness cancels:
+
+```{typst}
+FORMULATOKEN61END
+FORMULATOKEN62END
+```
+
+1.  Reference: FORMULATOKEN63END from FORMULATOKEN64END (XX gauges commute with Z stabilizers); in multi-round runs, the previous round's value
+2.  Two detectors: column pairs (1,2) and (2,3). X over-rotation on a qubit in column FORMULATOKEN65END can flip the detectors touching column FORMULATOKEN66END
+
+TODO (verify) check row/column + group labels against `bs_engine.py`
+
+
+## Detector–history correlators
+
+-   Correlator = shot average of the detector times a previous-round gauge outcome, e.g. FORMULATOKEN67END
+-   Intuition: the earlier gauge outcome FORMULATOKEN68END is random and decides which gauge eigenstate you're in. A small rotation then shifts FORMULATOKEN69END in opposite directions for FORMULATOKEN70END
+    -   FORMULATOKEN71END alone: shifts cancel => quadratic only
+    -   FORMULATOKEN72END: cancellation undone => linear, signed
+    -   => history acts as a **free, known offset** (same job as the IOC offset FORMULATOKEN73END, but costs nothing)
+-   Recipe on FORMULATOKEN74END, one column group:
+-   Per shot: FORMULATOKEN75END = round-1 XX outcomes on the group's two vertical pairs. Apply over-rotations (or let drift act). FORMULATOKEN76END = detector from round-2 ZZ gauges
+-   Per batch of FORMULATOKEN77END shots:
+
+```{typst}
+FORMULATOKEN78END
+```
+
+equivalently: bin shots by FORMULATOKEN79END, compare the 4 detector rates
+
+1.  Add a known offset FORMULATOKEN80END to one qubit of the group so FORMULATOKEN81END is linear too (the IOC part)
+2.  Near FORMULATOKEN82END: FORMULATOKEN83END, FORMULATOKEN84END = 3×3 Jacobian from the exact model => invert for 3 signed angles
+3.  Update FORMULATOKEN85END (or Fisher scoring below), repeat per group
+4.  Payoff: 3 signed angles per group from one probe; plain detectors only give the column magnitude
+
+TODO (verify) which pair maps to which correlator, entries of FORMULATOKEN86END, against `bs_control.py` (`ioc_corr`)
+
+
+## Fisher-derived protocols
+
+-   Baseline, **detector DOC** (`det_doc`): paper-style DOC on plain detectors. Rate FORMULATOKEN87END -> magnitude FORMULATOKEN88END, step along a fixed direction, flip sign when FORMULATOKEN89END rises. Can't learn relative signs in a group
+-   **Conditioned DOC** (`cond_doc`): DOC on detectors sorted by history FORMULATOKEN90END. 4 rates give FORMULATOKEN91END + 3 cross terms; rank-1 fit gives the group vector up to one global sign, fixed by the paper's sign alternation
+-   **IOC on correlators** (`ioc_corr`): offset FORMULATOKEN92END on one qubit + correlate FORMULATOKEN93END with FORMULATOKEN94END => all 3 angles linearly. No history => cycle the offset through each qubit. Fixed history => only the group's sum is visible
+-   **Fisher scoring** (`fisher`): efficient update on the same probe circuits, exact FORMULATOKEN95END at residual 0 for a chosen view
+
+```{typst}
+FORMULATOKEN96END
+FORMULATOKEN97END
+```
+
+-   FORMULATOKEN98END RMS residuals from the marimo demo: det DOC ~0.05, cond DOC ~0.015–0.03, IOC on correlators ~0.012, Fisher scoring ~0.012 (predicted floor for the linear loops 0.0136)
+-   DOC loops starve at small residuals with fixed shot batches (~0.2 detector events per batch for cond DOC => sign rule mostly noise)
+
+
+## Pipeline: code -> Fisher -> observables -> calibratable directions
+
+1.  Model: code + schedule + knobs FORMULATOKEN99END -> over-rotations -> exact FORMULATOKEN100END
+2.  Pick record views (section above)
+3.  Compute FORMULATOKEN101END at FORMULATOKEN102END (+ probe offset for IOC-style views)
+4.  Classify response per direction: linear (IOC) / quadratic (DOC) / none
+5.  Observables that saturate the bound = the ones spanning the score FORMULATOKEN103END; in practice the detector-history correlators. A linear update on them (IOC with gain FORMULATOKEN104END, or Fisher scoring) is efficient
+6.  Calibratable vectors = row space of FORMULATOKEN105END; null space can't be learned from that view
+
+TODO (verify) multi-circuit DOC solution counts, readout / twirled-noise rows were unchecked in the deck

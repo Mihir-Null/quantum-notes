@@ -1,0 +1,34 @@
+
+Starting python3 kernel...Done
+
+Executing 'bacon-shor.quarto_ipynb'
+
+[1mpandoc [22m
+  to: html
+  output-file: bacon-shor.html
+  standalone: true
+  embed-resources: true
+  section-divs: true
+  html-math-method: mathjax
+  wrap: none
+  default-image-extension: png
+  toc: true
+  
+[1mmetadata[22m
+  document-css: false
+  link-citations: true
+  date-format: long
+  lang: en
+  title: bacon-shor
+  author: Mihir
+  extensions:
+    typst-render:
+      math: typst
+  
+warning: html export is under active development and incomplete
+ = hint: its behaviour may change at any time
+ = hint: do not rely on this feature for production use cases
+ = hint: see https://github.com/typst/typst/issues/5512 for more information
+
+Output created: bacon-shor.html
+
