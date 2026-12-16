@@ -1,0 +1,142 @@
+---
+title: bacon-shor
+author: Mihir
+execute: {cache: false}
+format: html
+filters: [typst-render]
+extensions:
+  typst-render:
+    math: typst
+toc: true
+embed-resources: true
+---
+
+
+
+# Overview
+
+More detailed reference: [Error Correction Zoo Entry](https://errorcorrectionzoo.org/c/bacon_shor)
+See above for **Decoding, Gates and Rate**, sections are as good as it gets and may be relevant/interesting
+
+TODO Check out autonomous QEC entry
+TODO simulate the actual decoders if needed
+TODO Check actual gateset admitted by this code, need to verify relation of actual logical gates vs basis of analyzable parameters
+
+-   Defined on rectangle/lattice of $m_1 times m_2$ qubits
+    -   $m_1 = m_2 => "symmetric" ,m_1 != m_2 => "antisymmetric"$
+    -   3 dimensional variant as well apparently with similar properties
+    -   can manipulate the parameters below for biased noise by manipulating the geometry of the lattice. NOTE: Could be an interesting thing to manipulate in neutral atom to expose different calibration and noise parameters
+-   $[[n "physical qubits", k "logical qubits",d "distance"]] = [[m_1m_2, 1, min(m_1,m_2)]]$
+
+TODO python declaration in stim or other relevant library of the bacon shor code here
+
+
+# Stabilizer formalism + Gauges + Observables
+
+-   Stabilizer Code with X type stabilizers running vertically and Z type running horizontally across adjacent qubits
+    TODO insert diagram here
+
+-   Subsystem code
+    -   TODO subsystem bt bound?
+    -   TODO make linked reference note
+
+
+## Gauge operators
+
+-   every 2Q operator/measurement is a gauge operator
+-   Projects onto  the symmetric (even parity) and antisymmetric (odd parity) bell state **subspaces**
+    -   $Z Z$ has projector $P_(Z Z,±) = (I ± Z times.o Z)/2$. Eigenspaces spanned by bell state bases
+    -   Symmetric $+1$: ${Phi^+, Phi^-}$; Antisymmetric $-1$: ${Psi^+, Psi^-}$.
+    -   $Phi^± = frac(|00⟩ ± |11⟩, sqrt(2)), quad Psi^± = frac(|01⟩ ± |10⟩, sqrt(2))$
+    -   $X X$ measures the same parity in the $X$ basis , with projectors $P_(X X,±) = (I ± X times.o X)/2$.
+    -   Bell bases: $+1$: ${Phi^+, Psi^+}$; $-1$: ${Phi^-, Psi^-}$ (positive and negative phase differences between superpositions, can also interpret as ${|++⟩ ,|--⟩ }, {|+-⟩ ,|-+⟩}$).
+-   Exists a period 4 measurement schedule (TODO look into measurement schedule ordering and periodicity impact)
+
+
+## Commutation and measurement
+
+-   $X X$ and $Z Z$ commute unless they only share one qubit
+    -   Pauli algebra way of seeing this is that two negative signs pop out after applying each
+
+
+$$
+A = X times.o X, quad B = Z times.o Z, quad a,b in {+1,-1} \ 
+ P_A^a = (I+a A)/2, quad P_B^b = (I+b B)/2 \ 
+ [P_A^a,P_B^b] = 1/4 [I+a A,I+b B] = (a b)/4 [A,B] = 0
+$$
+
+    -   More intuitive way of seeing this is to realize that projecting onto one subspace, and then the other is equivalent to projecting to one of the two bell states in the shared spans
+
+![ZZ = +1 => top row. XX = −1 => right column](assets/bell-filters.svg)
+
+-   Note that above shows why the gauges can be random even when the stabilizer is definite. Opposing "diagonals" above have the same +1/-1 eigenspace but can be made by two different gauge products, each of which occur at a 50/50 rate.
+-   Also highlights why we need fisher info : helps shortcut what the tunable "parameter vectors" are for different "gauge iocs"
+
+TODO when looking at LDPC codes see if it's possible to generalize the "parity" eigenstate ideas above further, I really think there might be a geometric way to think about gauge degrees of freedom as symmetries of corners on stabilizer hyperpolygons 
+
+TODO Interactive gauge measurement + error thingymajig
+TODO Another simulator allowing you to order and reorder measurement schedules
+
+
+## Projector Products vs Observables products
+
+-   If title wasn't clear: difference between measuring $X times.o X$ and then $Z times.o Z$ vs measuring $X Z times.o X Z$
+-   Measuring the former Projects onto a singular bell state (destroys QEC info since the codeword point is a superposition in the hilbert space polyhedron, I think, check this later), measuring the latter measures the "local stabilizer" i.e **phase + computational parity** i.e measures onto one of the two diagonals of the "bell filter square"
+-   Note that probabilities are technically the same, but the differences between each can be seen in coherences on the density matrix, observable keeps coherence between the two bell states while the product projector will break them
+
+
+### Product Observable ("local stabilizer")
+
+```{typst}
+$ (X times.o X)(Z times.o Z) = (X Z) times.o (X Z) $
+$ (X Z) times.o (X Z) = (-i Y) times.o (-i Y) = (-i)^2 (Y times.o Y) = -Y Y $
+```
+
+
+### Product Projector
+
+```{typst}
+$ P_A^+ P_B^+ = |Phi^+⟩⟨Phi^+| $
+$ P_(A B)^+ = (I + A B)/2 = P_A^+ P_B^+ + P_A^- P_B^- $
+```
+
+TODO might want to delocalize to own note since this bit of math might be useful out of line as ref to above point instead, also above isn't fully realistic since we're splitting the XX and ZZ gauges orthogonal directions on lattice
+
+
+## Gauge qubits and gauge defect
+
+-   TODO Need to work out in more detail how gauge degrees of freedom form a qubit, can kind of see it already on the physical lattice, the XX and ZZ +,- almost form virtual logical and phase bases for a virtual qubit. but because these are parity checks the 45 degree "rotations" of the edges into virtual qubits means that the defect/gauge qubits get pushed out to the corners.
+
+-   TODO might be helpful to visualize via parity chains, showing that in a chain measuring paritys/gauges deterministically settles each qubit, vs measuring parities across an entire chain keeps all superpositions satisfying the "total" parity
+
+![parallel edges = stabilizer. crossing check overlaps full product twice.](assets/bacon-lattice.svg)
+
+```{typst}
+$ G_(X,1) = X_1 X_3, quad G_(X,2) = X_2 X_4, quad S_X = G_(X,1) G_(X,2) $
+$ G_(Z,1) = Z_1 Z_2, quad G_(Z,2) = Z_3 Z_4, quad S_Z = G_(Z,1) G_(Z,2) $
+```
+
+Now each corner labels **two X gauge readings**, not a unique state. Fixing
+both stabilizers in this four-qubit code leaves a logical qubit and a gauge
+qubit. Within that sector, one X gauge sign fixes the other but leaves the
+logical qubit free.
+
+![Starting at (+,+), a top ZZ measurement makes both same-sign pairs possible. Neither mixed-sign pair is allowed.](assets/gauge-outcomes.svg)
+
+Suppose both X checks read +1. Call the resulting state u. Applying the
+top Z gauge B flips both signs because it anticommutes with each X check.
+But **measuring** B with result b keeps a superposition:
+
+```{typst}
+$ B = Z_1 Z_2, quad P_B^b |u⟩ = (|u⟩ + b B |u⟩)/2 $
+$ |u_b⟩ = (|u⟩ + b B |u⟩)/sqrt(2) $
+```
+
+The terms occupy orthogonal X outcome spaces, so either b occurs with
+probability 1/2. For either b, remeasuring both X gauges gives (+,+) or
+(−,−) with equal probability. The relative sign b affects neither weight.
+Both products are +1. Changing both readings need not signal a logical error.
+
+**Scheduling consequence:** Finish the commuting pair before switching type.
+Multiplying an old left reading by a new right reading across an intervening
+Z check can give the wrong syndrome even without noise.

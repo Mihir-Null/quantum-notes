@@ -44,7 +44,9 @@ TODO python declaration in stim or other relevant library of the bacon shor code
  P_A^a = (I+a A)/2, quad P_B^b = (I+b B)/2 \ 
  [P_A^a,P_B^b] = 1/4 [I+a A,I+b B] = (a b)/4 [A,B] = 0 
 $
-  - More intuitive way of seeing this is to realize that projecting onto one subspace, and then the other is equivalent to projecting to one of the two bell states in the shared spans
+
+
+More intuitive way of seeing this is to realize that projecting onto one subspace, and then the other is equivalent to projecting to one of the two bell states in the shared spans
 #+caption: ZZ = +1 => top row. XX = −1 => right column
 [[file:assets/bell-filters.svg]]
   - Note that above shows why the gauges can be random even when the stabilizer is definite. Opposing "diagonals" above have the same +1/-1 eigenspace but can be made by two different gauge products, each of which occur at a 50/50 rate.

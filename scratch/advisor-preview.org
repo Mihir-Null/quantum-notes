@@ -1,0 +1,106 @@
+#+options: toc:nil
+#+title: bacon-shor
+#+quarto_options: format:html filters:[typst-render] jupyter:python3
+#+quarto_frontmatter: execute: {cache: false}
+
+* Overview
+  More detailed reference: [[https://errorcorrectionzoo.org/c/bacon_shor][Error Correction Zoo Entry]]
+  See above for *Decoding, Gates and Rate*, sections are as good as it gets and may be relevant/interesting
+
+  TODO Check out autonomous QEC entry
+  TODO simulate the actual decoders if needed
+  TODO Check actual gateset admitted by this code, need to verify relation of actual logical gates vs basis of analyzable parameters
+
+   - Defined on rectangle/lattice of FORMULATOKEN0END qubits
+    - FORMULATOKEN1END
+    - 3 dimensional variant as well apparently with similar properties
+    - can manipulate the parameters below for biased noise by manipulating the geometry of the lattice. NOTE: Could be an interesting thing to manipulate in neutral atom to expose different calibration and noise parameters
+   - FORMULATOKEN2END
+
+TODO python declaration in stim or other relevant library of the bacon shor code here
+
+* Stabilizer formalism + Gauges + Observables
+ - Stabilizer Code with X type stabilizers running vertically and Z type running horizontally across adjacent qubits
+   TODO insert diagram here
+   
+ - Subsystem code
+   -  TODO subsystem bt bound?
+   -  TODO make linked reference note
+
+** Gauge operators
+   - every 2Q operator/measurement is a gauge operator
+   - Projects onto  the symmetric (even parity) and antisymmetric (odd parity) bell state *subspaces*
+    - FORMULATOKEN3END has projector FORMULATOKEN4END. Eigenspaces spanned by bell state bases
+    - Symmetric FORMULATOKEN5END: FORMULATOKEN6END; Antisymmetric FORMULATOKEN7END: FORMULATOKEN8END.
+    - FORMULATOKEN9END
+    - FORMULATOKEN10END measures the same parity in the FORMULATOKEN11END basis , with projectors FORMULATOKEN12END.
+    - Bell bases: FORMULATOKEN13END: FORMULATOKEN14END; FORMULATOKEN15END: FORMULATOKEN16END (positive and negative phase differences between superpositions, can also interpret as FORMULATOKEN17END).
+   - Exists a period 4 measurement schedule (TODO look into measurement schedule ordering and periodicity impact)
+
+** Commutation and measurement
+- FORMULATOKEN18END and FORMULATOKEN19ENDcommute unless they only share one qubit
+  - Pauli algebra way of seeing this is that two negative signs pop out after applying each
+    FORMULATOKEN20END
+  - More intuitive way of seeing this is to realize that projecting onto one subspace, and then the other is equivalent to projecting to one of the two bell states in the shared spans
+#+caption: ZZ = +1 => top row. XX = −1 => right column
+[[file:../assets/bell-filters.svg]]
+  - Note that above shows why the gauges can be random even when the stabilizer is definite. Opposing "diagonals" above have the same +1/-1 eigenspace but can be made by two different gauge products, each of which occur at a 50/50 rate.
+  - Also highlights why we need fisher info : helps shortcut what the tunable "parameter vectors" are for different "gauge iocs"
+  TODO when looking at LDPC codes see if it's possible to generalize the "parity" eigenstate ideas above further, I really think there might be a geometric way to think about gauge degrees of freedom as symmetries of corners on stabilizer hyperpolygons 
+
+
+TODO Interactive gauge measurement + error thingymajig
+TODO Another simulator allowing you to order and reorder measurement schedules
+
+** Projector Products vs Observables products
+ - If title wasn't clear: difference between measuring FORMULATOKEN21ENDand then FORMULATOKEN22END vs measuring FORMULATOKEN23END
+ - Measuring the former Projects onto a singular bell state (destroys QEC info since the codeword point is a superposition in the hilbert space polyhedron, I think, check this later), measuring the latter measures the "local stabilizer" i.e *phase + computational parity* i.e measures onto one of the two diagonals of the "bell filter square"
+ - Note that probabilities are technically the same, but the differences between each can be seen in coherences on the density matrix, observable keeps coherence between the two bell states while the product projector will break them
+*** Product Observable ("local stabilizer")
+ #+begin_src typst
+  FORMULATOKEN24END
+  FORMULATOKEN25END
+#+end_src
+*** Product Projector
+#+begin_src typst
+  FORMULATOKEN26END
+  FORMULATOKEN27END
+#+end_src
+
+TODO might want to delocalize to own note since this bit of math might be useful out of line as ref to above point instead, also above isn't fully realistic since we're splitting the XX and ZZ gauges orthogonal directions on lattice
+
+** Gauge qubits and gauge defect
+ - TODO Need to work out in more detail how gauge degrees of freedom form a qubit, can kind of see it already on the physical lattice, the XX and ZZ +,- almost form virtual logical and phase bases for a virtual qubit. but because these are parity checks the 45 degree "rotations" of the edges into virtual qubits means that the defect/gauge qubits get pushed out to the corners.
+- TODO might be helpful to visualize via parity chains, showing that in a chain measuring paritys/gauges deterministically settles each qubit, vs measuring parities across an entire chain keeps all superpositions satisfying the "total" parity
+
+  #+caption: parallel edges = stabilizer. crossing check overlaps full product twice.
+[[file:../assets/bacon-lattice.svg]]
+#+begin_src typst
+  FORMULATOKEN28END
+  FORMULATOKEN29END
+#+end_src
+Now each corner labels *two X gauge readings*, not a unique state. Fixing
+both stabilizers in this four-qubit code leaves a logical qubit and a gauge
+qubit. Within that sector, one X gauge sign fixes the other but leaves the
+logical qubit free.
+
+#+caption: Starting at (+,+), a top ZZ measurement makes both same-sign pairs possible. Neither mixed-sign pair is allowed.
+[[file:../assets/gauge-outcomes.svg]]
+
+Suppose both X checks read +1. Call the resulting state u. Applying the
+top Z gauge B flips both signs because it anticommutes with each X check.
+But *measuring* B with result b keeps a superposition:
+
+#+begin_src typst
+  FORMULATOKEN30END
+  FORMULATOKEN31END
+#+end_src
+
+The terms occupy orthogonal X outcome spaces, so either b occurs with
+probability 1/2. For either b, remeasuring both X gauges gives (+,+) or
+(−,−) with equal probability. The relative sign b affects neither weight.
+Both products are +1. Changing both readings need not signal a logical error.
+
+*Scheduling consequence:* Finish the commuting pair before switching type.
+Multiplying an old left reading by a new right reading across an intervening
+Z check can give the wrong syndrome even without noise.
