@@ -1,0 +1,6 @@
+#+title: Fisher Information based calibration protocols
+#+quarto_options: format:html filters:[typst-render] jupyter:python3
+#+quarto_frontmatter: execute: {cache: false}
+
+** Conditioned DOC
+ - DOC on secondary gauge checks after primary check
