@@ -1,0 +1,5 @@
+execute:
+  cache: false
+extensions:
+  typst-render:
+    math: typst

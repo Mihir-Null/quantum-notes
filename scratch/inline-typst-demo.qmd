@@ -1,0 +1,40 @@
+---
+title: Inline Typst export check
+author: Mihir
+execute:
+  cache: false
+extensions:
+  typst-render:
+    math: typst
+
+format: html
+filters: [typst-render]
+---
+
+
+# Table of Contents
+
+1.  [Inline math in ordinary Org prose](#org5544f40)
+
+
+
+<a id="org5544f40"></a>
+
+# Inline math in ordinary Org prose
+
+The remaining mass is $m(t) = m_0 2^(-t/h)$, and the lattice is $m_1 times m_2$.
+
+-   $Z Z$ has projector $P_(Z Z,±) = (I ± Z times.o Z)/2$.
+-   A Bell state has the form $Phi^+ = frac(|00⟩ + |11⟩, sqrt(2))$.
+
+Display math does not need a source block either:
+
+$$
+[P_A^a, P_B^b] = 0
+$$
+
+A long section can still use Typst markup:
+
+```{typst}
+*Typeset section.* This paragraph deliberately uses Typst markup.
+```

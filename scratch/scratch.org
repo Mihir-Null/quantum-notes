@@ -41,6 +41,24 @@ gives anticommutation.
   $ [P_A^a,P_B^b] = 1/4 [I+a A,I+b B] = (a b)/4 [A,B] = 0 $
 #+end_src
 
+
+#+begin_src python
+# Run with SageMath's Python (sage -python).
+from sage.all import QQ, Qp
+from sage.arith.misc import hilbert_symbol
+
+p = 2
+K = Qp(p, prec=20)  # The 2-adic field, with precision cap 20.
+
+def hilbert_p(a, b, p):
+    """Compute (a, b)_p over Q_p for nonzero rational inputs."""
+    # +1 if a*x**2 + b*y**2 = 1 has a solution in Q_p; -1 otherwise.
+    return hilbert_symbol(QQ(a), QQ(b), p)
+
+print(hilbert_p(-1, -1, p))  # -1
+#+end_src
+
+
 The identity commutes with everything, so only the original commutator
 remains. For *all four* sign pairs, either order gives the same unnormalized
 vector. Its squared norm gives the joint probability. Dividing by its norm
@@ -63,51 +81,211 @@ the allowed space goes from four to two to one.
 
 *In my words:* Which row and column isolate Ψ⁺?
 
-** 4. Does order independence mean statistical independence?
-Take a normalized state in the diagram order. For ZZ = +1 the top row
-survives and its norm sets the new normalization:
+** 4. If XX and ZZ commute, can knowing ZZ help me predict XX?
+Yes. Section 3 told us *which* corner survives two specified results.
+Now ask *how often* we land there. Keep your eye on Φ⁻, the top right.
+
+*** 4a. Put counts on the square
+Prepare a fresh pair in the same state on every run. Measure both parities
+on that pair. Record ZZ as the row and XX as the column, regardless of
+which you measured first.
+
+These are expected counts per 100 runs for one example input. Actual
+counts fluctuate. Each cell counts outcomes. It does not mean the pair
+was secretly prepared in that Bell state. The input can be a superposition.
+
+|         | XX = +1 | XX = −1 | Total |
+|---------+---------+---------+-------|
+| ZZ = +1 | Φ⁺ : 40 | Φ⁻ : 10 |    50 |
+| ZZ = −1 | Ψ⁺ : 20 | Ψ⁻ : 30 |    50 |
+|---------+---------+---------+-------|
+| Total   |      60 |      40 |   100 |
+
+I pick a run at random. What is the chance its XX sign was negative?
+Count the whole right column: 10 + 30 = 40 out of 100. You predict *40%*.
+
+Now I tell you the run had ZZ = +1. Cover the bottom row with your hand.
+How often is XX negative among the runs still visible? There are 10 such
+runs, but only 50 visible runs. Now you predict *20%*.
+
+You did not change the recorded XX sign by learning ZZ. You changed
+which group of runs you were making a prediction about.
+
+*** 4b. How can 10%, 20% and 25% all refer to Φ⁻?
+Finish the sentence “10 out of ...” before doing any division.
+
+- *Both results:* Out of all 100 runs, 10 are top right. That is 10%.
+- *Given the row:* Out of 50 top-row runs, 10 are top right. That is 20%.
+- *Given the column:* Out of 40 right-column runs, 10 are top right. That is 25%.
+
+The vertical bar in a probability means “given”. Read its right side first:
+that tells you which runs to keep. Then count how many also satisfy the left.
+
+#+begin_src typst
+  $ P(X X = -1 mid Z Z = +1) = 10/50 = 0.20 $
+  $ P(Z Z = +1 mid X X = -1) = 10/40 = 0.25 $
+#+end_src
+
+Now actually reverse the experimental order. Start with all runs each time.
+The second percentage applies only to the survivors of the first filter.
+
+| First result | Fraction kept | Second result | Of those kept | Both |
+|--------------+---------------+---------------+---------------+------|
+| ZZ = +1      |           50% | XX = −1       |           20% |  10% |
+| XX = −1      |           40% | ZZ = +1       |           25% |  10% |
+
+Half of all runs, then a fifth of that half, gives one tenth. Two fifths
+of all runs, then a quarter of those, also gives one tenth.
+
+*Where did quantum mechanics enter?* Multiplying fractions is ordinary
+counting. Section 2 lets us use the *same table* for two different physical
+orders: the two projectors give the same vector in either order. Counting
+alone could not tell us that reversing the experiment would work.
+
+*** 4c. What would independence look like?
+If the signs were statistically independent, knowing the row would not
+help predict the column. We would expect 40% of the top 50 runs to be on
+the right, i.e. 20 runs. Our example predicts 10. So these signs are
+correlated for this input, even though the operators commute.
+
+*Try it:* If I tell you ZZ was negative, what is the chance of XX = −1?
+
+*Check:* The bottom row has 30 right-hand results out of 50, or 60%.
+If I measure ZZ but never tell you the sign, include both rows. Half the
+runs have a 20% chance and half have a 60% chance. The average is 40%,
+exactly what measuring XX alone would give. The XX statistics survived;
+that does not mean the whole quantum state was unchanged.
+
+*** 4d. Why divide the state by a square root?
+To connect the counts to the projectors, write the input in reading order
+across the square. The percentages are squared amplitudes:
 
 #+begin_src typst
   $ |psi⟩ = alpha |Phi^+⟩ + beta |Phi^-⟩ + gamma |Psi^+⟩ + delta |Psi^-⟩ $
-  $ p = P(Z Z = +1) = |alpha|^2 + |beta|^2 $
-  $ |psi_+⟩ = (alpha |Phi^+⟩ + beta |Phi^-⟩)/sqrt(p) $
-  $ P(X X = -1 mid Z Z = +1) = |beta|^2 / p $
+  $ (|alpha|^2, |beta|^2, |gamma|^2, |delta|^2) = (0.40, 0.10, 0.20, 0.30) $
 #+end_src
 
-Multiply by p to get the joint probability |β|². In reverse order the
-first probability is q = |β|² + |δ|² and the conditional probability is
-|β|²/q. Again the product is |β|². Only condition on nonzero probabilities.
-
-Take squared amplitudes (40%, 10%, 20%, 30%) in that order.
-- ZZ first: the top row has 50%. Within it, Φ⁻ has 10/50 = 20%.
-- XX first: the right column has 40%. Within it, Φ⁻ has 10/40 = 25%.
-
-Both paths give 10%. Yet learning ZZ = +1 changes my prediction for XX = −1
-from 40% to 20%. The outcomes are correlated. If I ignore the ZZ result,
-the overall XX distribution stays the same.
-
-*In my words:* What changes when I learn the first sign, and what stays fixed?
-
-** 5. Which observable groups opposite corners?
-Adjacent corners share one sign. Opposite corners flip both signs, preserving
-the product. Watch the minus sign from squaring −i:
+Projecting onto ZZ = +1 deletes the bottom two terms. The remaining squared
+lengths add because the Bell vectors are orthogonal. Their sum is the
+probability p of getting this row:
 
 #+begin_src typst
-  $ A B = (X Z) times.o (X Z) = (-i Y) times.o (-i Y) = -Y Y $
+  $ P_B^+ |psi⟩ = alpha |Phi^+⟩ + beta |Phi^-⟩ $
+  $ p = |alpha|^2 + |beta|^2 = 0.50 $
 #+end_src
 
-| Bell state | XX | ZZ | −YY = (XX)(ZZ) |
-|------------+----+----+----------------|
-| Φ⁺         | +1 | +1 |             +1 |
-| Φ⁻         | −1 | +1 |             −1 |
-| Ψ⁺         | +1 | −1 |             −1 |
-| Ψ⁻         | −1 | −1 |             +1 |
+Once I know the row, its probabilities must add to one. I divide each
+*probability* by p, so I divide each *amplitude* by the square root of p.
+Squaring the new Φ⁻ amplitude gives exactly the fraction we counted:
 
-Any two signs determine the third. Measuring only the product leaves a
-two-dimensional span. Measuring both factors separately reveals more and
-can destroy coherence between the corners even if I discard the readings.
+#+begin_src typst
+  $ |psi_+⟩ = (alpha |Phi^+⟩ + beta |Phi^-⟩)/sqrt(p) $
+  $ |beta / sqrt(p)|^2 = |beta|^2 / p = 0.10 / 0.50 = 0.20 $
+#+end_src
 
-*In my words:* Why does −YY = +1 fail to identify a Bell state?
+If p were zero, this result could never occur. There would be no surviving
+runs and no conditional state to normalize.
+
+[[file:../assets/bacon-shor.html][Try both orders in the interactive figure]]. Before each reveal, name your
+denominator: all runs, the top row, or the right column.
+
+** 5. Can I learn the diagonal without learning the corner?
+Instead of asking “Which row and which column?”, suppose the apparatus
+only answers “Do the XX and ZZ signs agree?” What can I work out from
+that one answer? This is where your opposite-corners intuition comes in.
+
+*** 5a. Start with the signs, before introducing Y
+Write each corner as (XX sign, ZZ sign). Follow the diagonal from the
+top left to the bottom right. Both signs change, but they still agree.
+
+|         | XX = +1         | XX = −1         |
+|---------+-----------------+-----------------|
+| ZZ = +1 | Φ⁺ (+,+) same   | Φ⁻ (−,+) differ |
+| ZZ = −1 | Ψ⁺ (+,−) differ | Ψ⁻ (−,−) same   |
+
+Multiplication encodes that yes/no answer. Two pluses or two minuses
+multiply to +1. One of each multiplies to −1. So opposite corners really
+do share an eigenvalue. It belongs to the *product* of XX and ZZ.
+
+*Try it:* Using the counts from section 4, how often would we hear “same”?
+
+*Check:* Add the top left and bottom right: 40 + 30 = 70 out of 100.
+“Same” alone cannot tell us whether both signs were positive or both
+negative. If I also learn XX = −1, then ZZ must be −1 too. That singles
+out Ψ⁻. Knowing any two of the three signs fixes the third.
+
+*** 5b. Why is the observable −YY rather than YY?
+Call XX operator A and ZZ operator B again. If a Bell vector v has signs
+a and b, applying B gives b times v. Applying A next contributes a:
+
+#+begin_src typst
+  $ (A B)|v⟩ = A(b |v⟩) = b A|v⟩ = b a |v⟩ $
+#+end_src
+
+That is why multiplying the *operators* gives an observable whose sign
+is the product of the *readings*. To name it, group the Paulis acting
+on qubit 1 together and those on qubit 2 together:
+
+#+begin_src typst
+  $ (X times.o X)(Z times.o Z) = (X Z) times.o (X Z) $
+  $ (X Z) times.o (X Z) = (-i Y) times.o (-i Y) = (-i)^2 (Y times.o Y) = -Y Y $
+#+end_src
+
+Each qubit contributes a factor of −i. Together they give −1. So measuring
+YY works too: just reverse the reported sign. YY = −1 means “same”;
+YY = +1 means “different”. Y gave us another way to ask about the square.
+
+*** 5c. Two products that look similar but do different things
+This gets back to your original question about operators versus projectors.
+Compare these two instructions:
+
+1. *Measure both and require two pluses.* Keep the top row AND the left
+   column. Only Φ⁺ survives. This is a product of two projectors.
+2. *Measure only the product and require a plus.* Keep the whole “same”
+   diagonal. Both Φ⁺ and Ψ⁻ components can survive, in superposition.
+
+#+begin_src typst
+  $ P_A^+ P_B^+ = |Phi^+⟩⟨Phi^+| $
+  $ P_(A B)^+ = (I + A B)/2 = P_A^+ P_B^+ + P_A^- P_B^- $
+#+end_src
+
+Read the last sum as “both positive OR both negative”. The two alternatives
+are orthogonal, so the sum projects onto their combined span. It does not
+choose between them. With our input, the first line keeps 40% of runs;
+the second keeps 70%. The two projectors cannot be the same.
+
+*** 5d. Why not measure both signs and just forget them?
+For predicting the product alone, that works. For predicting a later test
+on the pair, it can fail. Try a new input with equal amplitudes at opposite
+corners and nothing elsewhere:
+
+#+begin_src typst
+  $ |u⟩ = (|Phi^+⟩ + |Psi^-⟩)/sqrt(2) $
+#+end_src
+
+- *Measure only −YY.* Both terms already have eigenvalue +1. The projector
+  keeps both unchanged. The result is certainly +1 and the state is u.
+- *Measure XX and ZZ separately.* The result is (+,+) or (−,−), each with
+  probability 1/2. The state is now Φ⁺ or Ψ⁻ respectively. The product
+  is still +1. Erasing the written signs does not recombine the amplitudes.
+
+How could I tell the difference? Test “Is the pair still in u?” using
+the projector onto u. In the first experiment it passes with certainty.
+In the second, each possible Bell state has overlap 1/√2 with u. Squaring
+gives a 1/2 pass probability, whichever corner was recorded.
+
+That difference is what “losing coherence” means here. Over many runs,
+the later test distinguishes a preserved superposition (100% pass) from
+a mixture of its two corners (50% pass), even though the product readout
+was identical every time.
+
+*** 5e. Why does this matter for Bacon–Shor?
+Carry over the multiplication rule, not the identities of the operators.
+In section 6 the two signs to multiply are the left and right XX gauge
+readings. They commute with one another. Their product gives one stabilizer
+sign. A horizontal ZZ check can disturb the individual readings while
+preserving their product. The extra information we can afford to lose
+there belongs to the gauge qubit, not the logical qubit.
 
 ** 6. What changes on a physical Bacon–Shor square?
 Here the corners are *four physical qubits*. Vertical XX and horizontal ZZ

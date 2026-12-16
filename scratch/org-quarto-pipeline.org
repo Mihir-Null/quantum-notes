@@ -1,0 +1,68 @@
+#+title: How this setup turns Org notes into Quarto and HTML
+
+* Two different operations
+
+- *Tangle* (=C-c C-v t=, =org-babel-tangle=): extract selected source blocks into files such as =model.py= using a header like =:tangle model.py=. The prose, headings, and figures do not come along as a document. Use this only if you also want a standalone source file.
+- *Export and render*: =.org → ox-quarto → .qmd → Quarto → .html=. This is the path that weaves text, code, and images together. =.qmd= is the generated Quarto Markdown source, not a Jupyter =.ipynb=. Edit the Org file and regenerate the QMD, not the other way around.
+
+In the current Emacs setup, =, q b= exports to a buffer for inspection, =, q f= writes the =.qmd=, =, q p= exports and starts Quarto preview, and =, q r= exports and renders. With preview running for that file, saving the Org buffer exports it again. For =bacon-shor.org= the generated paths are =bacon-shor.qmd= and, on a successful HTML render, =bacon-shor.html= beside it. The existing =assets/bacon-shor.html= is a separate file.
+
+* What actually survives
+
+| In Org | In QMD | In rendered HTML |
+|--------+--------+------------------|
+| Ordinary headings, paragraphs, lists, and links | Markdown | Document text and structure |
+| =[[file:assets/bell-filters.svg]]= with a caption | A relative Markdown image reference with the caption | A figure; keep the SVG at the expected relative path |
+| =#+begin_src typst= | A ={typst}= block | The =typst-render= filter can compile it to an image |
+| =#+begin_src python= | A ={python}= cell | The configured Jupyter Python kernel runs it at render time |
+| =#+begin_src ojs= | An ={ojs}= cell | Observable JS runs in the browser and reacts to input |
+
+The existing =template.qmd= and =template.html= both contain the opening “How much of an initial 100 mg…” paragraph even though it is outside a block. In the HTML it is a normal paragraph; the next, Typst-authored “Exponential decay” paragraph is an SVG image. I also ran an in-memory export of the current =bacon-shor.org= buffer: =Overview= became a Markdown heading and the captioned =assets/bell-filters.svg= link came through. No Typst wrapper was needed for either.
+
+In =template.org=, Python passes the function's source string to OJS with =ojs_define=. The browser then loads Pyodide from the CDN and runs that source locally as the slider changes; it is not calling the render-time Jupyter kernel. The opening 25 mg answer is ordinary text, so it is still readable if the interactive part does not load.
+
+* When to use a Typst block
+
+- *For prose:* don't use one. Keep the explanation, headings, and lists in Org. They remain document text instead of becoming part of an image.
+- *For equations with the current export settings:* either use TeX-style math in ordinary text for Quarto HTML, or keep Typst-only equations in small Typst blocks and render with a compatible filter. For example, the half-life formula as TeX is ~$m(t) = m_0 2^{-t/h}$~. Simply lifting the Typst spelling ~$m(t) = m_0 2^(-t/h)$~ out of its block is not a translation to TeX. Use the corresponding LaTeX preview in Emacs if you choose TeX for prose equations rather than relying on the Typst overlay for them.
+- *For native Typst math in prose as a future option:* the filter can opt into =extensions.typst-render.math: typst=, which makes HTML math use Typst rather than TeX. This is a document-wide choice, needs Typst 0.15 or later for HTML with this filter, and does not fix changes already made during Org export. For instance, I saw the spaced equation with =P_(Z Z,±)= in the live Bacon–Shor note acquire Markdown subscript markup in QMD. After fixing the tool versions, test representative formulas with =, q b= and check the rendered page before removing any blocks. The filter does not make ordinary Jupyter Markdown understand Typst math.
+- *For diagrams or deliberately Typst-formatted material:* keep a Typst block if you want the filter to build that figure. Otherwise, a normal Org link to an existing SVG is enough.
+
+The key distinction: =typst-overlay-mode= is enabled in the live =bacon-shor.org= buffer and previews Typst math in the editor. It does not change the text read by =ox-quarto= or tell Quarto which math syntax to use. A formula that looks right under an overlay can still export incorrectly.
+
+* If “notebook” means an actual Jupyter file
+
+=quarto convert template.qmd= creates an =.ipynb=. I ran it on a temporary copy: the opening prose survived in Markdown, both Python blocks became code cells, and Typst and OJS remained literal fenced content in Markdown. Opening that notebook directly in Jupyter won't reproduce the Typst rendering or the slider; the Python bridge also still contains the Quarto-specific =ojs_define= call. Use rendered HTML as the interactive deliverable; if you need a standalone runnable notebook too, give that version a Jupyter-native control or a plain Python example instead of that bridge.
+
+* A separate blocker on this machine
+
+Emacs resolves =quarto= to the Nix profile binary, version 1.9.37. The checked-in Typst Render extension (0.23.0) requires Quarto ≥1.10.18. A fresh render of =template.qmd= stopped on that compatibility check, even with execution disabled. Both the standalone Typst CLI and =quarto typst= reported 0.14.2. Existing HTML demonstrates the intended output, not that the current toolchain can regenerate it. No notes or configuration were changed.
+
+* Tested setup: native Typst math in ordinary Org prose
+
+1. Keep =filters:[typst-render]= in =#+quarto_options:= along with your other options (such as =jupyter:python3=). Make one =#+quarto_frontmatter:= line point to a YAML file beside the Org file. Move any existing front matter there. See [[file:inline-typst-demo.org][the scratch Org source]] and [[file:inline-typst-demo.yml][its YAML sidecar]]. The sidecar supplies the following setting to the generated QMD:
+
+#+begin_src yaml
+extensions:
+  typst-render:
+    math: typst
+#+end_src
+
+Do not add a second inline =#+quarto_frontmatter:= line: on this exporter it joined the two settings on one invalid YAML line. The sidecar also preserves the existing =execute.cache: false= setting. The Typst option is document-wide, so use Typst, not TeX, in all dollar-delimited equations in that document.
+
+2. Write inline formulas as ~$m(t) = m_0 2^(-t/h)$~: no space immediately inside either dollar sign. Use a pair of =$$= lines around a display formula. The Org exporter preserved these forms in the test. With spaced inline delimiters it turned =P_(Z Z,±)= into Markdown subscript markup. In =bacon-shor.org=, also note that =times.circle= was rejected by Typst; the fixture uses =times.o= successfully. Use =, q b= to inspect new formulas, and keep =#+begin_src typst= for whole sections that intentionally use Typst markup. The overlay, Python, OJS, and image links need no changes for this setup.
+
+3. Make sure *Emacs* finds a compatible Quarto (not just your terminal). The newer executable already available at the path below is Quarto 1.10.18 and its own =quarto typst --version= reports Typst 0.15.1, so this build needs no separate Typst override. For a durable setup, select that compatible build in your Nix configuration and make its bin directory take precedence in the environment Emacs uses. You can check the editor from =M-:= with =(executable-find "quarto")=. The older Nix profile binary is still the default; I did not change it.
+
+** Reproduce the test without changing defaults
+
+In the demo Org buffer, run =, q f= to write =scratch/inline-typst-demo.qmd=. Then, from the repository root:
+
+#+begin_src bash
+demo=$(mktemp -d)
+cp -R _extensions scratch/inline-typst-demo.qmd "$demo/"
+(cd "$demo" && /nix/store/xsipy8m13zwlr2vrczhlkkx7ma50qlc7-quarto-1.10.18/bin/quarto render inline-typst-demo.qmd --to html)
+printf '%s\n' "$demo/inline-typst-demo.html"
+#+end_src
+
+The temporary directory puts the checked-in extension beside the QMD. Rendering the QMD directly under =scratch/= did not discover the parent =_extensions/= because this repo has no root Quarto project configuration. The permanent Org files at the repository root are already beside =_extensions/=. In the test HTML I verified five inline MathML equations, a sixth display MathML equation, and an SVG for the separate Typst block. This setting is for Quarto output; it does not make a standalone Jupyter notebook render Typst.
